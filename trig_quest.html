@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Trigonometry Quest</title>
+<style>
+  :root {
+    --bg1: #1a1033;
+    --bg2: #2d1b54;
+    --gold: #f4c542;
+    --pink: #ff6fb5;
+    --purple: #a070ff;
+    --teal: #5eead4;
+    --paper: #fff7e6;
+    --ink: #2a1850;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-family: 'Georgia', 'Palatino', serif;
+    background:
+      radial-gradient(ellipse at top, #3a1d6e 0%, var(--bg1) 60%),
+      var(--bg1);
+    color: white;
+    overflow-x: hidden;
+  }
+
+  /* twinkling stars */
+  .stars {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 3s infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+  }
+
+  h1 {
+    font-family: 'Georgia', serif;
+    text-align: center;
+    font-size: 2.6em;
+    margin: 10px 0 6px;
+    background: linear-gradient(90deg, var(--gold), var(--pink), var(--purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 30px rgba(244, 197, 66, 0.3);
+  }
+  .subtitle {
+    text-align: center;
+    color: #d8c8ff;
+    font-style: italic;
+    margin-bottom: 30px;
+  }
+
+  .progress-bar {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .pip {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .pip.active {
+    background: var(--gold);
+    color: var(--ink);
+    border-color: var(--gold);
+    box-shadow: 0 0 18px var(--gold);
+  }
+  .pip.done {
+    background: var(--teal);
+    color: var(--ink);
+    border-color: var(--teal);
+  }
+
+  .scroll {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 0 4px var(--gold);
+    position: relative;
+    min-height: 400px;
+  }
+
+  .scroll h2 {
+    font-size: 1.8em;
+    margin: 0 0 12px;
+    color: var(--ink);
+    border-bottom: 2px dashed var(--purple);
+    padding-bottom: 10px;
+  }
+
+  .scroll p { line-height: 1.6; font-size: 1.05em; }
+
+  .character {
+    font-size: 3em;
+    text-align: center;
+    margin: 10px 0;
+    animation: bob 3s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .speech {
+    background: white;
+    border: 2px solid var(--purple);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin: 10px 0 20px;
+    position: relative;
+    font-style: italic;
+  }
+  .speech:before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 30px;
+    width: 0; height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 10px solid var(--purple);
+  }
+
+  .btn {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: white;
+    border: none;
+    padding: 12px 26px;
+    font-size: 1em;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(160, 112, 255, 0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-family: inherit;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(160, 112, 255, 0.6);
+  }
+  .btn:active { transform: translateY(0); }
+  .btn.gold {
+    background: linear-gradient(135deg, var(--gold), #ff9f43);
+    color: var(--ink);
+    box-shadow: 0 6px 18px rgba(244, 197, 66, 0.5);
+  }
+  .btn.ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: none;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 24px;
+  }
+
+  /* triangle interactive */
+  .triangle-stage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+    justify-content: center;
+    margin: 16px 0;
+  }
+  .triangle-svg {
+    background: linear-gradient(180deg, #e7d8ff 0%, #fff 100%);
+    border-radius: 12px;
+    border: 2px solid var(--purple);
+    max-width: 100%;
+    height: auto;
+  }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 220px;
+  }
+  .ratio-card {
+    background: white;
+    border-left: 5px solid var(--purple);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+  }
+  .ratio-card .label {
+    font-weight: bold;
+    color: var(--purple);
+    font-family: 'Georgia', serif;
+    margin-bottom: 4px;
+  }
+  .ratio-card.sin { border-color: #e84393; }
+  .ratio-card.sin .label { color: #e84393; }
+  .ratio-card.cos { border-color: #0984e3; }
+  .ratio-card.cos .label { color: #0984e3; }
+  .ratio-card.tan { border-color: #00b894; }
+  .ratio-card.tan .label { color: #00b894; }
+
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--purple);
+  }
+
+  /* SOH CAH TOA mnemonic */
+  .mnemonic {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .magic-word {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: white;
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+  }
+  .magic-word .word { font-size: 1.6em; font-weight: bold; letter-spacing: 2px; }
+  .magic-word .breakdown { font-size: 0.85em; margin-top: 6px; opacity: 0.95; }
+
+  /* dragon tower quest */
+  .quest-scene {
+    background: linear-gradient(180deg, #1a1033 0%, #4a2580 60%, #6b3aa3 100%);
+    border-radius: 12px;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .answer-box {
+    background: white;
+    border: 3px solid var(--gold);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 14px;
+    text-align: center;
+  }
+  .answer-box input {
+    font-size: 1.4em;
+    width: 120px;
+    padding: 8px;
+    border: 2px solid var(--purple);
+    border-radius: 8px;
+    text-align: center;
+    font-family: inherit;
+  }
+  .feedback {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    display: none;
+  }
+  .feedback.win {
+    display: block;
+    background: #d4f6e8;
+    color: #00875a;
+    border: 2px solid #00b894;
+  }
+  .feedback.try {
+    display: block;
+    background: #ffe6e6;
+    color: #c0392b;
+    border: 2px solid #e74c3c;
+  }
+
+  /* matching game */
+  .match-board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 20px 0;
+  }
+  .match-col h3 {
+    text-align: center;
+    color: var(--purple);
+    margin: 0 0 10px;
+  }
+  .card {
+    background: white;
+    border: 2px solid var(--purple);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    transition: all 0.2s;
+  }
+  .card:hover { transform: translateX(4px); background: #f3ecff; }
+  .card.selected {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+  .card.matched {
+    background: #d4f6e8;
+    border-color: #00b894;
+    color: #00875a;
+    cursor: default;
+    opacity: 0.7;
+  }
+  .card.wrong {
+    animation: shake 0.4s;
+    background: #ffe6e6;
+    border-color: #e74c3c;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  .celebration {
+    text-align: center;
+    padding: 20px;
+  }
+  .celebration .big {
+    font-size: 3em;
+    margin: 10px;
+  }
+
+  .hint-box {
+    background: #fff3d6;
+    border-left: 4px solid var(--gold);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-size: 0.95em;
+  }
+
+  .vocab {
+    background: #f0e6ff;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 14px 0;
+  }
+  .vocab b { color: var(--purple); }
+
+  /* hide all scrolls except active */
+  .scroll { display: none; }
+  .scroll.active { display: block; animation: appear 0.4s ease-out; }
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.8em; }
+    .scroll { padding: 20px; }
+    .mnemonic { grid-template-columns: 1fr; }
+    .match-board { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="app">
+  <h1>The Trigonometry Quest</h1>
+  <div class="subtitle">A magical journey into the secret of triangles</div>
+
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- =========== SCROLL 1: WELCOME =========== -->
+  <div class="scroll active" id="scroll-0">
+    <div class="character">🧙‍♀️</div>
+    <h2>Greetings, Apprentice!</h2>
+    <div class="speech">
+      Welcome, brave one! I am <b>Lyra the Triangle Witch</b>. The kingdom of Geometria needs your help — only those who master the magic of triangles can unlock the secrets of towers, stars, and dragon wings. Are you ready to begin?
+    </div>
+    <p>In this quest, you'll learn <b>trigonometry</b> — a magical word that just means "<i>triangle measuring</i>". Don't let it scare you! By the end, you'll be able to find heights, distances, and angles using only a tiny bit of multiplying and dividing.</p>
+
+    <div class="vocab">
+      🔮 <b>Today's spell ingredients:</b> a right triangle (one with a perfect square corner), an angle, and three magic words: <b>sine</b>, <b>cosine</b>, and <b>tangent</b>.
+    </div>
+
+    <div class="nav">
+      <span></span>
+      <button class="btn gold" onclick="goTo(1)">Begin the Quest →</button>
+    </div>
+  </div>
+
+  <!-- =========== SCROLL 2: PARTS OF A TRIANGLE =========== -->
+  <div class="scroll" id="scroll-1">
+    <div class="character">🏰</div>
+    <h2>Lesson 1 — The Three Sides of a Right Triangle</h2>
+    <div class="speech">
+      Look at this enchanted tower! The path from your feet to the top forms a <b>right triangle</b>. Every right triangle has three sides, and they each have a magical name.
+    </div>
+
+    <div class="triangle-stage">
+      <svg class="triangle-svg" viewBox="0 0 360 280" width="360" height="280">
+        <!-- triangle -->
+        <polygon points="60,240 300,240 60,60" fill="#fef3c7" stroke="#a070ff" stroke-width="3"/>
+        <!-- right angle box -->
+        <rect x="60" y="220" width="20" height="20" fill="none" stroke="#a070ff" stroke-width="2"/>
+        <!-- angle arc -->
+        <path d="M 280 240 A 20 20 0 0 0 273 226" fill="none" stroke="#e84393" stroke-width="2"/>
+        <text x="265" y="232" font-size="14" fill="#e84393" font-weight="bold">θ</text>
+
+        <!-- Opposite (vertical) -->
+        <text x="20" y="155" font-size="14" fill="#e84393" font-weight="bold">Opposite</text>
+        <text x="20" y="172" font-size="11" fill="#666">(across from θ)</text>
+
+        <!-- Adjacent (horizontal) -->
+        <text x="120" y="265" font-size="14" fill="#0984e3" font-weight="bold">Adjacent</text>
+        <text x="115" y="278" font-size="11" fill="#666">(next to θ)</text>
+
+        <!-- Hypotenuse (diagonal) -->
+        <text x="155" y="135" font-size="14" fill="#00b894" font-weight="bold" transform="rotate(-37 175 130)">Hypotenuse</text>
+        <text x="200" y="115" font-size="11" fill="#666" transform="rotate(-37 220 110)">(longest side)</text>
+
+        <!-- castle on top -->
+        <text x="35" y="55" font-size="22">🏰</text>
+        <!-- person at angle -->
+        <text x="290" y="270" font-size="20">🧝</text>
+      </svg>
+      <div class="controls">
+        <div class="ratio-card sin">
+          <div class="label">Opposite</div>
+          The side <b>across from</b> the angle. (The tower's height!)
+        </div>
+        <div class="ratio-card cos">
+          <div class="label">Adjacent</div>
+          The side <b>touching</b> the angle (and not the longest one).
+        </div>
+        <div class="ratio-card tan">
+          <div class="label">Hypotenuse</div>
+          The <b>longest</b> side — always opposite the square corner.
+        </div>
+      </div>
+    </div>
+
+    <div class="hint-box">
+      💡 <b>Tip:</b> The little Greek letter <b>θ</b> (called "theta") is what mathematicians use for "the angle we care about." Think of it like naming your pet angle!
+    </div>
+
+    <div class="nav">
+      <button class="btn ghost" onclick="goTo(0)">← Back</button>
+      <button class="btn gold" onclick="goTo(2)">Next: The Magic Words →</button>
+    </div>
+  </div>
+
+  <!-- =========== SCROLL 3: SOH CAH TOA =========== -->
+  <div class="scroll" id="scroll-2">
+    <div class="character">📜</div>
+    <h2>Lesson 2 — The Three Magic Spells</h2>
+    <div class="speech">
+      Every wizard knows: <b>SOH-CAH-TOA</b> (say it like "so-kah-toe-ah"). These are the secret spells that connect angles to sides!
+    </div>
+
+    <div class="mnemonic">
+      <div class="magic-word">
+        <div class="word">SOH</div>
+        <div class="breakdown"><b>Sin</b>e = <b>O</b>pposite / <b>H</b>ypotenuse</div>
+      </div>
+      <div class="magic-word">
+        <div class="word">CAH</div>
+        <div class="breakdown"><b>Cos</b>ine = <b>A</b>djacent / <b>H</b>ypotenuse</div>
+      </div>
+      <div class="magic-word">
+        <div class="word">TOA</div>
+        <div class="breakdown"><b>Tan</b>gent = <b>O</b>pposite / <b>A</b>djacent</div>
+      </div>
+    </div>
+
+    <p>🪄 <b>Try the spell yourself!</b> Drag the slider to change the angle. Watch how the sides — and the magic ratios — change in real time.</p>
+
+    <div class="triangle-stage">
+      <svg class="triangle-svg" viewBox="0 0 360 280" width="360" height="280" id="liveTri">
+        <polygon id="liveTriShape" points="60,240 300,240 60,60" fill="#fef3c7" stroke="#a070ff" stroke-width="3"/>
+        <rect id="liveRight" x="60" y="220" width="20" height="20" fill="none" stroke="#a070ff" stroke-width="2"/>
+        <path id="liveArc" d="" fill="none" stroke="#e84393" stroke-width="2"/>
+        <text id="liveTheta" x="0" y="0" font-size="16" fill="#e84393" font-weight="bold">θ</text>
+
+        <text id="oppLabel" x="0" y="0" font-size="13" fill="#e84393" font-weight="bold">opp</text>
+        <text id="adjLabel" x="0" y="0" font-size="13" fill="#0984e3" font-weight="bold">adj</text>
+        <text id="hypLabel" x="0" y="0" font-size="13" fill="#00b894" font-weight="bold">hyp</text>
+      </svg>
+      <div class="controls">
+        <label>Angle θ: <b id="angleVal">37°</b></label>
+        <input type="range" id="angleSlider" min="10" max="80" value="37">
+
+        <div class="ratio-card sin">
+          <div class="label">sin(<span class="aval">37</span>°) = opp/hyp</div>
+          = <span id="oppVal">3.0</span> / <span id="hypVal">5.0</span> = <b><span id="sinVal">0.60</span></b>
+        </div>
+        <div class="ratio-card cos">
+          <div class="label">cos(<span class="aval">37</span>°) = adj/hyp</div>
+          = <span id="adjVal">4.0</span> / <span id="hypVal2">5.0</span> = <b><span id="cosVal">0.80</span></b>
+        </div>
+        <div class="ratio-card tan">
+          <div class="label">tan(<span class="aval">37</span>°) = opp/adj</div>
+          = <span id="oppVal2">3.0</span> / <span id="adjVal2">4.0</span> = <b><span id="tanVal">0.75</span></b>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint-box">
+      💡 <b>The amazing secret:</b> No matter how big or small you draw the triangle, if the angle stays the same, those three ratios stay the same. That's why they're magic!
+    </div>
+
+    <div class="nav">
+      <button class="btn ghost" onclick="goTo(1)">← Back</button>
+      <button class="btn gold" onclick="goTo(3)">Next: Save the Dragon! →</button>
+    </div>
+  </div>
+
+  <!-- =========== SCROLL 4: DRAGON TOWER QUEST =========== -->
+  <div class="scroll" id="scroll-3">
+    <div class="character">🐉</div>
+    <h2>Lesson 3 — The Dragon's Tower</h2>
+    <div class="speech">
+      A friendly dragon named <b>Ember</b> is stuck on top of a tall tower! You're standing <b>40 paces</b> from the base of the tower, and looking up to Ember at an angle of <b>60°</b>. How tall is the tower?
+    </div>
+
+    <svg class="triangle-svg" viewBox="0 0 400 300" width="100%" height="300" style="max-width:480px; display:block; margin: 0 auto;">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1a1033"/>
+          <stop offset="100%" stop-color="#7c4ad1"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="400" height="280" fill="url(#skyGrad)"/>
+      <rect x="0" y="270" width="400" height="30" fill="#3d2860"/>
+      <!-- tower -->
+      <rect x="60" y="50" width="50" height="220" fill="#5a3a8a" stroke="#a070ff" stroke-width="2"/>
+      <polygon points="55,50 115,50 85,15" fill="#e84393"/>
+      <!-- dragon on top -->
+      <text x="68" y="45" font-size="28">🐉</text>
+      <!-- ground line -->
+      <line x1="85" y1="270" x2="340" y2="270" stroke="#f4c542" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="180" y="288" font-size="13" fill="#f4c542" font-weight="bold">40 paces</text>
+      <!-- sight line -->
+      <line x1="340" y1="270" x2="85" y2="50" stroke="#f4c542" stroke-width="2"/>
+      <!-- person -->
+      <text x="325" y="280" font-size="22">🧝</text>
+      <!-- angle -->
+      <path d="M 320 270 A 20 20 0 0 0 318 254" fill="none" stroke="#f4c542" stroke-width="2"/>
+      <text x="295" y="262" font-size="13" fill="#f4c542" font-weight="bold">60°</text>
+      <!-- height label -->
+      <text x="20" y="160" font-size="13" fill="white" font-weight="bold">height = ?</text>
+    </svg>
+
+    <div class="hint-box">
+      💡 <b>Which spell do you need?</b> You know the <b>adjacent</b> side (40 paces, the ground) and you want the <b>opposite</b> side (height). That sounds like... <b>TOA</b> → <b>tan</b>(angle) = opp / adj!<br><br>
+      So: <b>tan(60°) × 40 = height</b><br>
+      And tan(60°) ≈ <b>1.732</b>
+    </div>
+
+    <div class="answer-box">
+      <p><b>How tall is the tower (in paces)? Round to the nearest whole number.</b></p>
+      <input type="number" id="dragonAns" placeholder="?">
+      <button class="btn" onclick="checkDragon()">Cast Spell!</button>
+      <div class="feedback" id="dragonFb"></div>
+    </div>
+
+    <div class="nav">
+      <button class="btn ghost" onclick="goTo(2)">← Back</button>
+      <button class="btn gold" onclick="goTo(4)">Next: Matching Game →</button>
+    </div>
+  </div>
+
+  <!-- =========== SCROLL 5: MATCHING GAME =========== -->
+  <div class="scroll" id="scroll-4">
+    <div class="character">🎴</div>
+    <h2>Lesson 4 — Spell Matching Game</h2>
+    <div class="speech">
+      Quick! Match each <b>magic phrase</b> on the left to its correct <b>spell formula</b> on the right. Click one card on each side to pair them up.
+    </div>
+
+    <div class="match-board">
+      <div class="match-col">
+        <h3>Magic Phrase</h3>
+        <div class="card" data-side="L" data-id="sin">sine of θ</div>
+        <div class="card" data-side="L" data-id="cos">cosine of θ</div>
+        <div class="card" data-side="L" data-id="tan">tangent of θ</div>
+        <div class="card" data-side="L" data-id="hyp">hypotenuse</div>
+      </div>
+      <div class="match-col">
+        <h3>What it equals</h3>
+        <div class="card" data-side="R" data-id="hyp">the longest side</div>
+        <div class="card" data-side="R" data-id="tan">opposite ÷ adjacent</div>
+        <div class="card" data-side="R" data-id="sin">opposite ÷ hypotenuse</div>
+        <div class="card" data-side="R" data-id="cos">adjacent ÷ hypotenuse</div>
+      </div>
+    </div>
+
+    <div id="matchFb" style="text-align:center; font-weight:bold; margin-top:14px;"></div>
+
+    <div class="nav">
+      <button class="btn ghost" onclick="goTo(3)">← Back</button>
+      <button class="btn gold" onclick="goTo(5)">Final Quest →</button>
+    </div>
+  </div>
+
+  <!-- =========== SCROLL 6: FINAL CELEBRATION =========== -->
+  <div class="scroll" id="scroll-5">
+    <div class="celebration">
+      <div class="big">🎉🧙‍♀️🐉🎉</div>
+      <h2 style="border:none; text-align:center;">You're a Trigonometry Wizard!</h2>
+      <p style="font-size: 1.1em;">You learned the three magic spells:</p>
+
+      <div class="mnemonic" style="margin: 20px auto; max-width: 700px;">
+        <div class="magic-word"><div class="word">SOH</div><div class="breakdown">sin = opp / hyp</div></div>
+        <div class="magic-word"><div class="word">CAH</div><div class="breakdown">cos = adj / hyp</div></div>
+        <div class="magic-word"><div class="word">TOA</div><div class="breakdown">tan = opp / adj</div></div>
+      </div>
+
+      <div class="speech" style="text-align:left;">
+        🧙‍♀️ <b>Lyra says:</b> Real-world wizards (we call them engineers, architects, animators, and astronomers) use these spells every day. To find how tall a mountain is, how steep a roof should be, or how to draw a dragon's wing in a video game — it's all SOH-CAH-TOA!
+      </div>
+
+      <p><b>Your wizard's challenge for tomorrow:</b></p>
+      <div class="hint-box" style="text-align:left;">
+        Look around your house. Find a tall thing (a tree, a lamppost, a bookshelf). Stand a few steps away. If you tilt your head up at 45°, the height equals your distance away. (Because tan(45°) = 1!) Try it and measure!
+      </div>
+
+      <div style="text-align:center; margin-top: 24px;">
+        <button class="btn gold" onclick="goTo(0)">Play Again ✨</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ===== STARS =====
+  const starField = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDelay = Math.random() * 3 + 's';
+    s.style.width = s.style.height = (Math.random() * 2 + 1) + 'px';
+    starField.appendChild(s);
+  }
+
+  // ===== PROGRESS =====
+  const TOTAL = 6;
+  const titles = ['Welcome', 'Sides', 'Spells', 'Dragon', 'Match', 'Win!'];
+  const progressBar = document.getElementById('progressBar');
+  let current = 0;
+  let visited = new Set([0]);
+
+  function renderProgress() {
+    progressBar.innerHTML = '';
+    for (let i = 0; i < TOTAL; i++) {
+      const p = document.createElement('div');
+      p.className = 'pip' + (i === current ? ' active' : (visited.has(i) && i < current ? ' done' : ''));
+      p.textContent = i + 1;
+      p.title = titles[i];
+      p.onclick = () => goTo(i);
+      progressBar.appendChild(p);
+    }
+  }
+
+  function goTo(n) {
+    document.querySelectorAll('.scroll').forEach((el, i) => {
+      el.classList.toggle('active', i === n);
+    });
+    current = n;
+    visited.add(n);
+    renderProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  renderProgress();
+
+  // ===== LIVE TRIANGLE =====
+  const slider = document.getElementById('angleSlider');
+  const angleVal = document.getElementById('angleVal');
+
+  function updateTri() {
+    const deg = +slider.value;
+    const rad = deg * Math.PI / 180;
+
+    // Triangle in SVG coords. Right angle at bottom-left (60, 240).
+    // Adjacent goes right along bottom, opposite goes up along left.
+    const adjLen = 240; // base length in pixels
+    const oppLen = adjLen * Math.tan(rad);
+    // cap opposite to fit
+    const maxOpp = 180;
+    const scale = oppLen > maxOpp ? maxOpp / oppLen : 1;
+    const adj = adjLen * scale;
+    const opp = oppLen * scale;
+
+    const x0 = 60, y0 = 240;
+    const xR = x0 + adj;
+    const yT = y0 - opp;
+
+    const tri = document.getElementById('liveTriShape');
+    tri.setAttribute('points', `${x0},${y0} ${xR},${y0} ${x0},${yT}`);
+
+    // Right angle box at bottom left
+    document.getElementById('liveRight').setAttribute('x', x0);
+    document.getElementById('liveRight').setAttribute('y', y0 - 18);
+
+    // Angle arc at the right vertex (angle θ is at bottom-right)
+    const arcR = 24;
+    const arcStartX = xR - arcR;
+    const arcStartY = y0;
+    // end point along hypotenuse direction from right vertex
+    const hypAng = Math.atan2(opp, adj); // angle at right vertex
+    const arcEndX = xR - arcR * Math.cos(hypAng);
+    const arcEndY = y0 - arcR * Math.sin(hypAng);
+    document.getElementById('liveArc').setAttribute('d',
+      `M ${arcStartX} ${arcStartY} A ${arcR} ${arcR} 0 0 0 ${arcEndX} ${arcEndY}`);
+
+    // theta label
+    const tEl = document.getElementById('liveTheta');
+    tEl.setAttribute('x', xR - 38);
+    tEl.setAttribute('y', y0 - 8);
+
+    // labels
+    const oppEl = document.getElementById('oppLabel');
+    oppEl.setAttribute('x', x0 - 35);
+    oppEl.setAttribute('y', (y0 + yT) / 2);
+    const adjEl = document.getElementById('adjLabel');
+    adjEl.setAttribute('x', (x0 + xR) / 2 - 12);
+    adjEl.setAttribute('y', y0 + 18);
+    const hypEl = document.getElementById('hypLabel');
+    hypEl.setAttribute('x', (x0 + xR) / 2 + 8);
+    hypEl.setAttribute('y', (y0 + yT) / 2 - 4);
+
+    // numeric values - choose nice triangle units
+    // base = 4 units, then opp = 4 * tan(deg)
+    const base = 4;
+    const o = base * Math.tan(rad);
+    const h = base / Math.cos(rad);
+    document.getElementById('oppVal').textContent = o.toFixed(2);
+    document.getElementById('oppVal2').textContent = o.toFixed(2);
+    document.getElementById('adjVal').textContent = base.toFixed(2);
+    document.getElementById('adjVal2').textContent = base.toFixed(2);
+    document.getElementById('hypVal').textContent = h.toFixed(2);
+    document.getElementById('hypVal2').textContent = h.toFixed(2);
+    document.getElementById('sinVal').textContent = Math.sin(rad).toFixed(2);
+    document.getElementById('cosVal').textContent = Math.cos(rad).toFixed(2);
+    document.getElementById('tanVal').textContent = Math.tan(rad).toFixed(2);
+
+    angleVal.textContent = deg + '°';
+    document.querySelectorAll('.aval').forEach(el => el.textContent = deg);
+  }
+  slider.addEventListener('input', updateTri);
+  updateTri();
+
+  // ===== DRAGON QUEST =====
+  function checkDragon() {
+    const ans = parseFloat(document.getElementById('dragonAns').value);
+    const correct = 40 * Math.tan(60 * Math.PI / 180); // ≈ 69.28
+    const fb = document.getElementById('dragonFb');
+    if (isNaN(ans)) {
+      fb.className = 'feedback try';
+      fb.textContent = 'Type a number first, brave apprentice!';
+      return;
+    }
+    if (Math.abs(ans - Math.round(correct)) <= 1) {
+      fb.className = 'feedback win';
+      fb.innerHTML = '✨ <b>You did it!</b> 40 × tan(60°) = 40 × 1.732 ≈ <b>69 paces</b> tall! Ember the dragon flaps free! 🐉';
+    } else {
+      fb.className = 'feedback try';
+      fb.innerHTML = 'Not quite! Try: <b>40 × 1.732</b> and round. Hint: it should be a number close to 69.';
+    }
+  }
+
+  // ===== MATCHING GAME =====
+  let pickedL = null, pickedR = null, matched = 0;
+  document.querySelectorAll('.match-col .card').forEach(card => {
+    card.addEventListener('click', () => {
+      if (card.classList.contains('matched')) return;
+      const side = card.dataset.side;
+      if (side === 'L') {
+        document.querySelectorAll('[data-side=L]').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        pickedL = card;
+      } else {
+        document.querySelectorAll('[data-side=R]').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        pickedR = card;
+      }
+      if (pickedL && pickedR) {
+        const fb = document.getElementById('matchFb');
+        if (pickedL.dataset.id === pickedR.dataset.id) {
+          pickedL.classList.add('matched');
+          pickedR.classList.add('matched');
+          pickedL.classList.remove('selected');
+          pickedR.classList.remove('selected');
+          matched++;
+          fb.style.color = '#00875a';
+          fb.textContent = '✨ Match! ' + matched + ' / 4';
+          if (matched === 4) {
+            fb.innerHTML = '🎉 <span style="color:#a070ff;">Perfect! All spells matched! Click "Final Quest" to celebrate.</span>';
+          }
+          pickedL = pickedR = null;
+        } else {
+          const wrongL = pickedL, wrongR = pickedR;
+          wrongL.classList.add('wrong');
+          wrongR.classList.add('wrong');
+          fb.style.color = '#c0392b';
+          fb.textContent = 'Not a match — try again!';
+          pickedL = pickedR = null;
+          setTimeout(() => {
+            wrongL.classList.remove('wrong', 'selected');
+            wrongR.classList.remove('wrong', 'selected');
+          }, 500);
+        }
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
